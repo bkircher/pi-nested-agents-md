@@ -1,0 +1,29 @@
+{
+	"name": "@bkircher/pi-nested-agents-md",
+	"version": "0.1.0",
+	"description": "Loads local AGENTS.md instructions when Pi reads project files",
+	"author": "bkircher@0xadd.de",
+	"keywords": ["pi-package"],
+	"type": "module",
+	"scripts": {
+		"lint": "biome lint .",
+		"format": "biome format --write .",
+		"test": "node --test tests/*.test.ts",
+		"typecheck": "tsc"
+	},
+	"files": ["extensions", "DESIGN.md"],
+	"pi": {
+		"extensions": ["./extensions"]
+	},
+	"engines": {
+		"node": ">=26"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-ai": "*",
+		"@earendil-works/pi-coding-agent": "*"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.3",
+		"typescript": "^7.0.2"
+	}
+}
