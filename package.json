@@ -3,6 +3,7 @@
 	"version": "0.1.0",
 	"description": "Loads local AGENTS.md instructions when Pi reads project files",
 	"author": "bkircher@0xadd.de",
+	"license": "MIT",
 	"keywords": ["pi-package"],
 	"type": "module",
 	"scripts": {
