@@ -396,6 +396,85 @@ test("nested read instructions reach the outer result even when a script filters
 	});
 });
 
+test("codemode results keep their header intact and append instructions after script output", async () => {
+	const h = harness();
+	await h.start();
+	const header = "Script completed\nWall time 0.1 seconds\nOutput:\n";
+	const nested = readResult({ toolCallId: "script/1", parentToolCallId: "script" });
+	const outer = readResult({
+		toolName: "codemode",
+		toolCallId: "script",
+		input: { code: "Read and filter" },
+		content: [
+			{ type: "text", text: header },
+			{ type: "text", text: "Filtered output" },
+		],
+		details: { calls: [] },
+	});
+
+	await h.run(nested);
+	const outerResult = await h.run(outer);
+
+	assert.deepEqual(outerResult.content[0], { type: "text", text: header });
+	assert.deepEqual(outerResult.content[1], { type: "text", text: "Filtered output" });
+	assert.equal(outerResult.content.length, 3);
+	assert.equal(outerResult.content[2]?.type, "text");
+	assert.match(
+		outerResult.content[2]?.type === "text" ? outerResult.content[2].text : "",
+		/^## Directory instructions: .*Source rules$/s,
+	);
+});
+
+test("codemode results with only a header append instructions as a new block", async () => {
+	const h = harness();
+	await h.start();
+	const header = "Script completed\nWall time 0.1 seconds\nOutput:\n";
+	const nested = readResult({ toolCallId: "script/1", parentToolCallId: "script" });
+	const outer = readResult({
+		toolName: "codemode",
+		toolCallId: "script",
+		input: { code: "Read only" },
+		content: [{ type: "text", text: header }],
+		details: { calls: [] },
+	});
+
+	await h.run(nested);
+	const outerResult = await h.run(outer);
+
+	assert.deepEqual(outerResult.content[0], { type: "text", text: header });
+	assert.equal(outerResult.content.length, 2);
+	assert.match(
+		outerResult.content[1]?.type === "text" ? outerResult.content[1].text : "",
+		/^## Directory instructions: .*Source rules$/s,
+	);
+});
+
+test("multi-block results append instructions as a new block after existing blocks", async () => {
+	const h = harness();
+	await h.start();
+	const nested = readResult({ toolCallId: "outer/1", parentToolCallId: "outer" });
+	const outer = readResult({
+		toolName: "custom",
+		toolCallId: "outer",
+		input: {},
+		content: [
+			{ type: "text", text: "First block" },
+			{ type: "text", text: "Second block" },
+		],
+	});
+
+	await h.run(nested);
+	const outerResult = await h.run(outer);
+
+	assert.deepEqual(outerResult.content[0], { type: "text", text: "First block" });
+	assert.deepEqual(outerResult.content[1], { type: "text", text: "Second block" });
+	assert.equal(outerResult.content.length, 3);
+	assert.match(
+		outerResult.content[2]?.type === "text" ? outerResult.content[2].text : "",
+		/^## Directory instructions: .*Source rules$/s,
+	);
+});
+
 test("a nested direct read of AGENTS.md also reaches the outer result", async () => {
 	const h = harness();
 	await h.start();

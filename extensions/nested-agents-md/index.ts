@@ -41,12 +41,12 @@ function completeInstructionRead(event: ToolResultEvent, path: string): boolean 
 function attachInstructions(event: ToolResultEvent, instructions: Instructions): ToolResultEventResult {
 	const suffix = instructions.sections.length > 0 ? `\n\n${instructions.sections.join("\n\n")}` : "";
 	const content = [...event.content];
-	const firstText = content.findIndex((block) => block.type === "text");
-	const block = content[firstText];
-	if (suffix && block?.type === "text") {
-		content[firstText] = { ...block, text: block.text + suffix };
-	} else if (suffix) {
-		content.push({ type: "text", text: suffix.trimStart() });
+	if (suffix) {
+		if (event.toolName === "codemode" || content.length !== 1 || content[0]?.type !== "text") {
+			content.push({ type: "text", text: suffix.trimStart() });
+		} else {
+			content[0] = { ...content[0], text: content[0].text + suffix };
+		}
 	}
 
 	const details: Record<string, unknown> = {
