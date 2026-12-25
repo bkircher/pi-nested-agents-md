@@ -79,12 +79,20 @@ test("a file directly in the project root gets only root instructions", async ()
 	assert.deepEqual(result.paths, ["/project/AGENTS.md"]);
 });
 
-test("absolute paths with an at prefix and dot segments use the correct directory chain", async () => {
+test("absolute paths with dot segments use the correct directory chain", async () => {
 	const read = reader({ "/project/src/AGENTS.md": "Source" });
 
-	const result = await loadInstructions("/project", "@/project/src/ui/../code.ts", new Set(), read);
+	const result = await loadInstructions("/project", "/project/src/ui/../code.ts", new Set(), read);
 
 	assert.deepEqual(result.paths, ["/project/src/AGENTS.md"]);
+});
+
+test("paths starting with @/ remain relative to the working directory", () => {
+	const input = "@/src/code.ts";
+
+	const result = resolveFilePath(input, "/project");
+
+	assert.equal(result, "/project/@/src/code.ts");
 });
 
 test("file URLs are resolved as local paths", () => {

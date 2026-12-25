@@ -27,7 +27,7 @@ export const localFiles: InstructionFiles = {
 };
 
 export function resolveFilePath(path: string, cwd: string): string {
-	let input = path.startsWith("@") ? path.slice(1) : path;
+	let input = path;
 	if (input === "~") input = homedir();
 	else if (input.startsWith("~/")) input = join(homedir(), input.slice(2));
 	else if (input.startsWith("file://")) input = fileURLToPath(input);

@@ -324,11 +324,28 @@ test("a new session does not retain loaded paths from the old session", async ()
 	assert.match(JSON.stringify(result.content), /Source rules/);
 });
 
+test("reading @types/code.ts attaches instructions from @types, not types", async () => {
+	const h = harness(
+		reader({
+			"/project/@types/AGENTS.md": "Scoped rules",
+			"/project/types/AGENTS.md": "Other rules",
+		}),
+	);
+	await h.start();
+	const event = readResult({ input: { path: "@types/code.ts" } });
+
+	const result = await h.run(event);
+
+	assert.match(JSON.stringify(result.content), /Scoped rules/);
+	assert.doesNotMatch(JSON.stringify(result.content), /Other rules/);
+	assert.deepEqual(result.details, { nestedAgentsMd: { paths: ["/project/@types/AGENTS.md"] } });
+});
+
 test("a full direct read of AGENTS.md is not duplicated in its own result", async () => {
 	const h = harness();
 	await h.start();
 	const event = readResult({
-		input: { path: "@src/AGENTS.md" },
+		input: { path: "src/AGENTS.md" },
 		content: [{ type: "text", text: "Source rules" }],
 	});
 
